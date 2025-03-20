@@ -89,6 +89,73 @@ export interface Database {
 					},
 				];
 			};
+			// User Credits table
+			user_credits: {
+				Row: {
+					user_id: string;
+					credits: number;
+					created_at: Date;
+					updated_at: Date | null;
+				};
+				Insert: {
+					user_id: string;
+					credits: number;
+					created_at?: Date;
+					updated_at?: Date | null;
+				};
+				Update: {
+					user_id?: string;
+					credits?: number;
+					created_at?: Date;
+					updated_at?: Date | null;
+				};
+				Relationships: [
+					{
+						foreignKeyName: 'user_credits_user_id_fkey';
+						columns: ['user_id'];
+						referencedRelation: 'users';
+						referencedColumns: ['id'];
+					},
+				];
+			};
+			// Credit Transactions table
+			credit_transactions: {
+				Row: {
+					id: string;
+					user_id: string;
+					type: string;
+					amount: number;
+					description: string;
+					created_at: Date;
+					updated_at: Date | null;
+				};
+				Insert: {
+					id?: string;
+					user_id: string;
+					type: string;
+					amount: number;
+					description: string;
+					created_at?: Date;
+					updated_at?: Date | null;
+				};
+				Update: {
+					id?: string;
+					user_id?: string;
+					type?: string;
+					amount?: number;
+					description?: string;
+					created_at?: Date;
+					updated_at?: Date | null;
+				};
+				Relationships: [
+					{
+						foreignKeyName: 'credit_transactions_user_id_fkey';
+						columns: ['user_id'];
+						referencedRelation: 'users';
+						referencedColumns: ['id'];
+					},
+				];
+			};
 			// TODO: we'll need to use that once we handle products nicely
 			// 	user_products: {
 			// 		Row: {
@@ -128,6 +195,22 @@ export interface Database {
 					[_ in never]: never;
 				};
 				Returns: boolean;
+			};
+			// Function to increment user credits
+			increment_user_credits: {
+				Args: {
+					user_id_param: string;
+					increment_amount: number;
+				};
+				Returns: void;
+			};
+			// Function to decrement user credits
+			decrement_user_credits: {
+				Args: {
+					user_id_param: string;
+					decrement_amount: number;
+				};
+				Returns: void;
 			};
 		};
 		Enums: {

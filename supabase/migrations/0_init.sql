@@ -51,6 +51,31 @@ create table user_products (
   );
 alter table user_products enable row level security;
 
+-- Create table for user credits
+-- Used to store the credits a user has
+create table user_credits (
+  user_id uuid not null,
+  credits integer not null,
+  created_at timestamp with time zone not null default now(),
+  updated_at timestamp with time zone null,
+  constraint user_credits_user_id_fkey foreign key (user_id) references auth.users (id) on update cascade on delete cascade
+);
+alter table user_credits enable row level security;
+
+-- Create a table for credit transactions
+-- Used to store the transactions that affect user credits
+create table credit_transactions (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null,
+  type text not null,
+  amount integer not null,
+  description text not null,
+  created_at timestamp with time zone not null default now(),
+  updated_at timestamp with time zone null,
+  constraint credit_transactions_user_id_fkey foreign key (user_id) references auth.users (id) on update cascade on delete cascade
+);
+alter table credit_transactions enable row level security;
+
 -- Create a table for "Contact Us" form submissions
 -- Limit RLS policies -- only server side access
 create table contact_messages (
@@ -71,6 +96,9 @@ returns trigger as $$
 begin
   insert into public.profiles (id, "name")
   values (new.id, new.raw_user_meta_data->>'name');
+
+  insert into public.user_credits (user_id, credits)
+  values (new.id, 0);
   return new;
 end;
 $$ language plpgsql security definer;
@@ -83,5 +111,29 @@ create function public.user_password_set()
 returns boolean as $$
 begin
   return exists (select 1 from auth.users where id = auth.uid() and length(auth.users.encrypted_password) > 0);
+end;
+$$ language plpgsql security definer;
+
+-- Function to increment user credits
+create or replace function increment_user_credits(user_id_param uuid, increment_amount int)
+returns void as $$
+begin
+  update user_credits
+  set 
+    credits = credits + increment_amount,
+    updated_at = now()
+  where user_id = user_id_param;
+end;
+$$ language plpgsql security definer;
+
+-- Function to decrement user credits
+create or replace function decrement_user_credits(user_id_param uuid, decrement_amount int)
+returns void as $$
+begin
+  update user_credits
+  set 
+    credits = credits - decrement_amount,
+    updated_at = now()
+  where user_id = user_id_param;
 end;
 $$ language plpgsql security definer;

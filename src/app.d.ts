@@ -7,6 +7,7 @@ import {
 import Stripe from 'stripe';
 import 'unplugin-icons/types/svelte';
 import { Database } from './DatabaseDefinitions';
+import type Razorpay from 'razorpay';
 
 // See https://kit.svelte.dev/docs/types#app
 // for information about these interfaces
@@ -21,6 +22,7 @@ declare global {
 				amr: AMREntry[] | null;
 			}>;
 			stripe: Stripe;
+			razorpay: Razorpay;
 		}
 		interface PageData {
 			session: Session | null;

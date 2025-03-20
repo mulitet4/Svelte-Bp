@@ -9,6 +9,7 @@
 	import { slide } from 'svelte/transition';
 	import '../app.css';
 	import MetaTags from './(marketing)/meta-tags.svelte';
+	import { Toaster } from '$lib/components/ui/sonner';
 
 	export let data;
 
@@ -84,4 +85,6 @@
 		in:slide={{ delay: 100, duration: 12000, axis: 'x', easing: expoOut }}
 	></div>
 {/if}
+
+<Toaster />
 <slot />

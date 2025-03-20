@@ -4,12 +4,12 @@
 	import Features from './components/sections/features/features.svelte';
 	import HeroSection from './components/sections/hero.svelte';
 	import LogosCloud from './components/sections/logos-cloud.svelte';
-	import Pricing from './components/sections/pricing.svelte';
+	// import Pricing from './components/sections/pricing.svelte';
 	import Testimonials from './components/sections/testimonials.svelte';
 
 	export let data;
 
-	const { prices } = data;
+	// const { prices } = data;
 </script>
 
 <svelte:head>
@@ -51,6 +51,6 @@
 				models.
 			</Section.Description>
 		</Section.Header>
-		<Pricing {prices} />
+		<!-- <Pricing {prices} /> -->
 	</Section.Root>
 </div>

@@ -23,7 +23,7 @@
 				Security
 			</NavLink>
 			<NavLink
-				href="/settings/billing"
+				href="/settings/billing_rzp_credits"
 				activeClass="font-semibold text-primary"
 			>
 				Billing
