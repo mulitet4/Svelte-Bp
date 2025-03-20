@@ -54,7 +54,7 @@ alter table user_products enable row level security;
 -- Create table for user credits
 -- Used to store the credits a user has
 create table user_credits (
-  user_id uuid not null,
+  user_id uuid primary key not null,
   credits integer not null,
   created_at timestamp with time zone not null default now(),
   updated_at timestamp with time zone null,

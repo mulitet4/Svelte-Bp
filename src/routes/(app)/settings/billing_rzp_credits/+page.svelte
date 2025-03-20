@@ -1,4 +1,3 @@
-<!-- TODO Get packages from page.server -->
 <!-- TODO Get currency dynamically -->
 <!-- TODO Shift fetch requests to server side forms -->
 <script lang="ts">
@@ -17,6 +16,7 @@
 	import { convertCredits } from '$lib/credits/utils.js';
 	import { conversionRate, LogoURL } from '../../../../config.js';
 	import { userPrefersMode } from 'mode-watcher';
+	import PriceDisplay from '$lib/components/localisation/price-display.svelte';
 
 	export let data;
 
@@ -179,6 +179,10 @@
 		</div>
 	</CardContent>
 	<CardFooter>
+		<PriceDisplay
+			price={creditPackages[selectedIndex].price}
+			showSelectors={true}
+		/>
 		<Button on:click={startPayment} class="w-full" disabled={loading}>
 			{#if !loading}
 				Pay {creditPackages[selectedIndex].price} INR

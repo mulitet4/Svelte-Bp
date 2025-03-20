@@ -50,3 +50,54 @@ export const load: PageServerLoad = async ({
 		user_id: user.id,
 	};
 };
+
+// TODO implement this
+// export const actions = {
+// 	createOrder: async (event) => {
+// 		try {
+// 			const response = await fetch('/api/rzp/create-order', {
+// 				method: 'POST',
+// 				body: JSON.stringify({
+// 					amount: creditPackages[selectedIndex].price,
+// 					credits: creditPackages[selectedIndex].credits,
+// 					packageId: creditPackages[selectedIndex].id,
+// 				}),
+// 			});
+// 			const data = await response.json();
+// 			return data.order.id;
+// 		} catch (error) {
+// 			console.log('Error: ', error);
+// 			toast.error("Couldn't create order, please try again.");
+// 			return null;
+// 		}
+// 	},
+// 	verifyPayment: async (event) => {
+// 		try {
+// 			const response = await fetch('/api/credits/verify-payment', {
+// 				method: 'POST',
+// 				body: JSON.stringify({ ...razorpay_response }),
+// 			});
+
+// 			const data = await response.json();
+
+// 			if (response.ok) {
+// 				toast('Success', {
+// 					description: `Added ${data.creditsAdded} credits to your account`,
+// 				});
+
+// 				// Refresh credits
+// 				userCreditBalance = data.newBalance;
+// 			} else {
+// 				toast('Error', {
+// 					description: data.message || 'Failed to verify payment',
+// 				});
+// 			}
+// 		} catch (error) {
+// 			toast('Error', {
+// 				description: 'Something went wrong. Please try again.',
+// 			});
+// 		} finally {
+// 			loading = false;
+// 		}
+// 	}
+// };
