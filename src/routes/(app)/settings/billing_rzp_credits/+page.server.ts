@@ -17,6 +17,10 @@ export const load: PageServerLoad = async ({
 
 	const userCredits = await getUserCredits(supabaseServiceRole, user.id);
 
+	const ccurl = `https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/inr.json`;
+	const response = await fetch(ccurl);
+	const data = await response.json();
+
 	const creditPackages = [
 		{
 			id: 'small',
@@ -48,56 +52,20 @@ export const load: PageServerLoad = async ({
 		email: user.email,
 		phone: user.phone,
 		user_id: user.id,
+		conversionRates: data.inr,
 	};
 };
 
 // TODO implement this
 // export const actions = {
-// 	createOrder: async (event) => {
-// 		try {
-// 			const response = await fetch('/api/rzp/create-order', {
-// 				method: 'POST',
-// 				body: JSON.stringify({
-// 					amount: creditPackages[selectedIndex].price,
-// 					credits: creditPackages[selectedIndex].credits,
-// 					packageId: creditPackages[selectedIndex].id,
-// 				}),
-// 			});
-// 			const data = await response.json();
-// 			return data.order.id;
-// 		} catch (error) {
-// 			console.log('Error: ', error);
-// 			toast.error("Couldn't create order, please try again.");
-// 			return null;
-// 		}
+// 	convertCurrency: async (request) => {
+// 		const currencyConverter = new Currency({
+// 			from: 'INR',
+// 			to: 'USD',
+// 			amount: 100,
+// 		});
+// 		return currencyConverter.convert().then((response) => {
+// 			console.log(response);
+// 		});
 // 	},
-// 	verifyPayment: async (event) => {
-// 		try {
-// 			const response = await fetch('/api/credits/verify-payment', {
-// 				method: 'POST',
-// 				body: JSON.stringify({ ...razorpay_response }),
-// 			});
-
-// 			const data = await response.json();
-
-// 			if (response.ok) {
-// 				toast('Success', {
-// 					description: `Added ${data.creditsAdded} credits to your account`,
-// 				});
-
-// 				// Refresh credits
-// 				userCreditBalance = data.newBalance;
-// 			} else {
-// 				toast('Error', {
-// 					description: data.message || 'Failed to verify payment',
-// 				});
-// 			}
-// 		} catch (error) {
-// 			toast('Error', {
-// 				description: 'Something went wrong. Please try again.',
-// 			});
-// 		} finally {
-// 			loading = false;
-// 		}
-// 	}
 // };

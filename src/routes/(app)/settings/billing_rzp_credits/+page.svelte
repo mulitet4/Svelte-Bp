@@ -13,10 +13,12 @@
 	} from '$lib/components/ui/card';
 	import { toast } from 'svelte-sonner';
 	import { Label } from '$lib/components/ui/label';
+	import * as Select from '$lib/components/ui/select';
 	import { convertCredits } from '$lib/credits/utils.js';
 	import { conversionRate, LogoURL } from '../../../../config.js';
 	import { userPrefersMode } from 'mode-watcher';
-	import PriceDisplay from '$lib/components/localisation/price-display.svelte';
+	import { string } from 'zod';
+	let selectedCurrency = 'inr';
 
 	export let data;
 
@@ -26,6 +28,7 @@
 	let creditPackages = data.creditPackages;
 	let selectedIndex = 0;
 	$: credits = amount * conversionRate;
+	let conversionRates = data.conversionRates;
 
 	async function startPayment() {
 		const order_id = await createOrder();
@@ -129,12 +132,35 @@
 	</CardHeader>
 	<CardContent>
 		<div class="flex items-center justify-between">
-			<div>
-				<div id="current-credits">
-					<span class="text-2xl font-bold">{userCreditBalance}</span>
-					<span class="ml-1 text-xs opacity-60">credits left.</span>
-				</div>
+			<div id="current-credits">
+				<span class="text-2xl font-bold">{userCreditBalance}</span>
+				<span class="ml-1 text-xs opacity-60">credits left.</span>
 			</div>
+		</div></CardContent
+	>
+</Card>
+
+<Card>
+	<CardHeader>
+		<CardTitle>Preferred Currency</CardTitle>
+		<CardDescription>Please select your preferred currency.</CardDescription>
+	</CardHeader>
+	<CardContent>
+		<div class="flex items-center justify-between">
+			<Select.Root
+				onSelectedChange={(e) => {
+					if (e && typeof e.value == 'string') selectedCurrency = e.value;
+				}}
+			>
+				<Select.Trigger class="w-[180px]">
+					<Select.Value placeholder="Currency" />
+				</Select.Trigger>
+				<Select.Content class="max-h-[10rem] overflow-y-auto">
+					{#each Object.keys(conversionRates) as currency}
+						<Select.Item value={currency}>{currency}</Select.Item>
+					{/each}
+				</Select.Content>
+			</Select.Root>
 		</div></CardContent
 	>
 </Card>
@@ -145,13 +171,15 @@
 		<CardDescription>Buy and add credits to your account.</CardDescription>
 	</CardHeader>
 	<CardContent>
-		<div class="flex w-full flex-row space-x-4">
+		<div
+			class="flex w-full flex-col space-y-4 md:flex-row md:space-x-4 md:space-y-0"
+		>
 			{#each creditPackages as creditPackage, i}
-				<Card class="flex-1">
+				<Card class="flex flex-1 flex-col">
 					<CardHeader>
 						<CardTitle>{creditPackage.name}</CardTitle>
 					</CardHeader>
-					<CardContent>
+					<CardContent class="flex-1">
 						<div class="space-y-4">
 							<div class="space-y-2">
 								<span class="bold text-3xl">{creditPackage.credits}</span>
@@ -179,13 +207,13 @@
 		</div>
 	</CardContent>
 	<CardFooter>
-		<PriceDisplay
-			price={creditPackages[selectedIndex].price}
-			showSelectors={true}
-		/>
 		<Button on:click={startPayment} class="w-full" disabled={loading}>
 			{#if !loading}
-				Pay {creditPackages[selectedIndex].price} INR
+				Pay {(
+					conversionRates[selectedCurrency] *
+					creditPackages[selectedIndex].price
+				).toFixed(2)}
+				{selectedCurrency}
 			{:else}
 				Buying..
 			{/if}
