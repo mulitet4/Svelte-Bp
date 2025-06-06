@@ -1,147 +1,216 @@
+<!-- TODO Get currency dynamically -->
+<!-- TODO Shift fetch requests to server side forms -->
 <script lang="ts">
-	import * as Price from '$lib/components/price/index.js';
-	import * as Card from '$lib/components/ui/card';
-	import UserProducts from './components/sections/user-products.svelte';
+	import { Button } from '$lib/components/ui/button';
+	import {
+		Card,
+		CardContent,
+		CardDescription,
+		CardFooter,
+		CardHeader,
+		CardTitle,
+	} from '$lib/components/ui/card';
+	import { toast } from 'svelte-sonner';
+	import * as Select from '$lib/components/ui/select';
+	import { LogoURL } from '../../../../config.js';
+	let selectedCurrency = $state('inr');
+	let { data } = $props();
 
-	export let data;
+	let loading = $state(false);
+	let userCreditBalance = $state(data.userCredits);
+	let creditPackages = data.creditPackages;
+	let selectedIndex = $state(0);
+	// let credits = $derived(amount * conversionRate);
+	let conversionRates = data.conversionRates;
 
-	let {
-		products,
-		// <!-- TODO: uncomment once userProducts are correctly supported -->
-		// userProducts,
-		currentSubscriptions,
-	} = data;
-	// <!-- TODO: uncomment once other payment models are correctly supported -->
-	// let showOtherPrices = false;
+	const triggerContent = $derived(selectedCurrency);
 
-	$: withDefaultPrices = products.map((product) => {
-		return {
-			...product,
-			prices: product.prices.filter(
-				(price) => price.id === product.default_price.id,
-			),
+	async function startPayment() {
+		const order_id = await createOrder();
+		if (!order_id) return;
+		const options = {
+			key: data.PRIVATE_RAZORPAY_KEY_ID, // Replace with your actual key
+			amount: creditPackages[selectedIndex].price,
+			currency: selectedCurrency.toUpperCase(),
+			name: creditPackages[selectedIndex].name,
+			description: 'PURCHASE CREDITS',
+			image: LogoURL,
+			order_id: order_id,
+			handler: verifyPayment,
+			prefill: {
+				email: data.email,
+				contact: data.phone,
+			},
+			notes: {
+				user_id: data.user_id,
+				credits: creditPackages[selectedIndex].credits,
+			},
+			theme: {
+				color: '#000000',
+			},
 		};
-	});
 
-	// <!-- TODO: uncomment once other payment models are correctly supported -->
-	// $: withOtherPrices = products.map((product) => {
-	// 	return {
-	// 		...product,
-	// 		prices: product.prices.filter(
-	// 			(price) => price.id !== product.default_price.id,
-	// 		),
-	// 	};
-	// });
+		let rzp = new Razorpay(options);
+		rzp.on(
+			'payment.failed',
+			function (response: { error: { description: string; reason: string } }) {
+				console.log('Razorpay client error: ', response.error, response);
+				toast.error(
+					`While completing your payment an error occurred. ${response.error.description}, ${response.error.reason}`,
+				);
+			},
+		);
+		rzp.open();
+	}
 
-	$: currentSubscriptionsPrices = currentSubscriptions
-		? currentSubscriptions
-				.map((subscription) => {
-					return subscription.items.data.map(({ price }) => price);
-				})
-				.flat(1)
-		: [];
+	async function createOrder() {
+		try {
+			const response = await fetch('/api/rzp/create-order', {
+				method: 'POST',
+				body: JSON.stringify({
+					amount: creditPackages[selectedIndex].price,
+					credits: creditPackages[selectedIndex].credits,
+					packageId: creditPackages[selectedIndex].id,
+				}),
+			});
+			const data = await response.json();
+			return data.order.id;
+		} catch (error) {
+			console.log('Error: ', error);
+			toast.error("Couldn't create order, please try again.");
+			return null;
+		}
+	}
+
+	async function verifyPayment(razorpay_response: {
+		razorpay_payment_id: string;
+		razorpay_order_id: string;
+		razorpay_signature: string;
+	}) {
+		loading = true;
+		try {
+			const response = await fetch('/api/credits/verify-payment', {
+				method: 'POST',
+				body: JSON.stringify({ ...razorpay_response }),
+			});
+
+			const data = await response.json();
+
+			if (response.ok) {
+				toast('Success', {
+					description: `Added ${data.creditsAdded} credits to your account`,
+				});
+
+				// Refresh credits
+				userCreditBalance = data.newBalance;
+			} else {
+				toast('Error', {
+					description: data.message || 'Failed to verify payment',
+				});
+			}
+		} catch (error) {
+			toast('Error', {
+				description: 'Something went wrong. Please try again.',
+			});
+		} finally {
+			loading = false;
+		}
+	}
 </script>
 
 <svelte:head>
-	<title>Billing | Settings</title>
+	<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 </svelte:head>
-
 <h2 class="text-xl font-semibold">Billing</h2>
 
-<!-- TODO: pass in user products once correctly supported -->
-<!-- {#if userProducts && userProducts.length > 0} -->
-<UserProducts userProducts={[]} {products} />
-<!-- {/if} -->
+<Card>
+	<CardHeader>
+		<CardTitle>Your Credits</CardTitle>
+		<CardDescription>You can use these on the dashboard.</CardDescription>
+	</CardHeader>
+	<CardContent>
+		<div class="flex items-center justify-between">
+			<div id="current-credits">
+				<span class="text-2xl font-bold">{userCreditBalance}</span>
+				<span class="ml-1 text-xs opacity-60">credits left.</span>
+			</div>
+		</div></CardContent
+	>
+</Card>
 
-<section class="flex flex-col gap-3">
-	<h3 class="text-lg font-semibold">Default Prices</h3>
-	<ol class="grid gap-4 lg:grid-cols-3">
-		{#each withDefaultPrices as product}
-			{#each product.prices as price}
-				{@const isFree = price.unit_amount === 0}
-				{@const isCurrent =
-					currentSubscriptionsPrices.findIndex((p) => p.id === price.id) > -1 ||
-					(isFree &&
-						(!currentSubscriptions || currentSubscriptions.length <= 0))}
-				<li
-					class="[&:nth-child(2)>.bg-card]:border-2 [&:nth-child(2)>.bg-card]:border-primary [&:nth-child(2)]:scale-105"
-				>
-					<Card.Root class="relative">
-						<div class="absolute right-1.5 top-1.5">
-							<Price.Badges {price} />
-						</div>
-						<Card.Header>
-							<Card.Title tag="h4">{product.name}</Card.Title>
-							<Card.Description>
-								{product.description}
-							</Card.Description>
-						</Card.Header>
-						<Price.Core {price}>
-							<Card.Content>
-								<Price.Amount {price} />
-							</Card.Content>
-							<Card.Footer>
-								<Price.Button {price} disabled={isCurrent}>
-									{isCurrent ? 'Current Plan' : 'Select Plan'}
-								</Price.Button>
-							</Card.Footer>
-						</Price.Core>
-					</Card.Root>
-				</li>
-			{/each}
-		{/each}
-	</ol>
-</section>
+<Card>
+	<CardHeader>
+		<CardTitle>Preferred Currency</CardTitle>
+		<CardDescription>Please select your preferred currency.</CardDescription>
+	</CardHeader>
+	<CardContent>
+		<div class="flex items-center justify-between">
+			<Select.Root type={'single'} bind:value={selectedCurrency}>
+				<Select.Trigger class="w-[180px]">
+					{triggerContent}
+				</Select.Trigger>
+				<Select.Content class="max-h-[10rem] overflow-y-auto">
+					{#each Object.keys(conversionRates) as currency}
+						<Select.Item value={currency}>{currency}</Select.Item>
+					{/each}
+				</Select.Content>
+			</Select.Root>
+		</div></CardContent
+	>
+</Card>
 
-<!-- TODO: uncomment once other payment models are correctly supported -->
-<!-- <Button
-	variant="link"
-	class="flex flex-nowrap gap-2 "
-	on:click={() => (showOtherPrices = !showOtherPrices)}
->
-	<LucideArrowDown
-		class={twMerge(
-			'h-4 w-4 transition-transform',
-			showOtherPrices && 'rotate-180',
-		)}
-	/>
-	{showOtherPrices ? 'Hide other payment models' : 'Show other payment models'}
-</Button>
-{#if showOtherPrices}
-	<section class="flex flex-col gap-3" transition:fly={{ y: -10 }}>
-		<h3 class="text-lg font-semibold">Other Prices</h3>
-		<ol class="grid gap-4 lg:grid-cols-3">
-			{#each withOtherPrices as product}
-				{#each product.prices as price}
-					{@const isCurrent =
-						currentSubscriptionsPrices.findIndex((p) => p.id === price.id) > -1}
-					<li>
-						<Card.Root>
-							<div class="flex flex-row justify-between gap-4">
-								<Card.Header>
-									<Card.Title tag="h4">{product.name}</Card.Title>
-									<Card.Description>
-										{product.description}
-									</Card.Description>
-								</Card.Header>
-								<div class="flex-shrink p-1">
-									<Price.Badges {price} />
-								</div>
+<Card>
+	<CardHeader>
+		<CardTitle>Buy Credits</CardTitle>
+		<CardDescription>Buy and add credits to your account.</CardDescription>
+	</CardHeader>
+	<CardContent>
+		<div
+			class="flex w-full flex-col space-y-4 md:flex-row md:space-x-4 md:space-y-0"
+		>
+			{#each creditPackages as creditPackage, i}
+				<Card class="flex flex-1 flex-col">
+					<CardHeader>
+						<CardTitle>{creditPackage.name}</CardTitle>
+					</CardHeader>
+					<CardContent class="flex-1">
+						<div class="space-y-4">
+							<div class="space-y-2">
+								<span class="bold text-3xl">{creditPackage.credits}</span>
+								<span> Credits.</span>
 							</div>
-							<Price.Core {price}>
-								<Card.Content>
-									<Price.Amount {price} />
-								</Card.Content>
-								<Card.Footer>
-									<Price.Button {price} disabled={isCurrent}>
-										{isCurrent ? 'Current Plan' : 'Select Plan'}
-									</Price.Button>
-								</Card.Footer>
-							</Price.Core>
-						</Card.Root>
-					</li>
-				{/each}
+						</div>
+					</CardContent>
+					<CardFooter>
+						<Button
+							onclick={() => {
+								selectedIndex = i;
+							}}
+							class="w-full"
+							disabled={selectedIndex == i}
+						>
+							{#if selectedIndex == i}
+								Selected
+							{:else}
+								Select
+							{/if}
+						</Button>
+					</CardFooter>
+				</Card>
 			{/each}
-		</ol>
-	</section>
-{/if} -->
+		</div>
+	</CardContent>
+	<CardFooter>
+		<Button onclick={startPayment} class="w-full" disabled={loading}>
+			{#if !loading}
+				Pay {(
+					conversionRates[selectedCurrency] *
+					creditPackages[selectedIndex].price
+				).toFixed(2)}
+				{selectedCurrency}
+			{:else}
+				Buying..
+			{/if}
+		</Button>
+	</CardFooter>
+</Card>

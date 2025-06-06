@@ -1,4 +1,3 @@
-import { fetchCurrentUsersSubscription } from '$lib/stripe/client-helpers';
 import { fail, redirect } from '@sveltejs/kit';
 import { message, setError, superValidate } from 'sveltekit-superforms';
 import { zod } from 'sveltekit-superforms/adapters';
@@ -105,81 +104,5 @@ export const actions = {
 		return message(form, {
 			success: 'Info updated.',
 		});
-	},
-	deleteAccount: async (event) => {
-		const { safeGetSession, supabase, supabaseServiceRole, stripe } =
-			event.locals;
-		const { session, user } = await safeGetSession();
-		if (!session || !user?.id) {
-			return redirect(303, '/login');
-		}
-
-		const form = await superValidate(event, zod(deleteAccountFormSchema));
-		if (!form.valid) {
-			return fail(400, {
-				deleteAccountForm: form,
-			});
-		}
-
-		const { confirmation } = form.data;
-
-		// Check current password is correct before deleting account
-		const { error: pwError } = await supabase.auth.signInWithPassword({
-			email: user?.email || '',
-			password: confirmation,
-		});
-
-		if (pwError) {
-			await supabase.auth.signOut();
-			// The user was logged out because of bad password. Redirect to error page explaining.
-			return redirect(303, '/security-error');
-		}
-
-		const { data: customer, error } = await supabaseServiceRole
-			.from('stripe_customers')
-			.select('stripe_customer_id')
-			.eq('user_id', user.id)
-			.single();
-
-		if (error) {
-			console.error('Error fetching stripe customer:', error);
-			return fail(500, {
-				errorMessage: 'Unknown error. If this persists please contact us.',
-			});
-		}
-
-		try {
-			const currentSubscriptions = await fetchCurrentUsersSubscription(
-				stripe,
-				customer.stripe_customer_id,
-			);
-
-			const cancelPromises = currentSubscriptions.map((sub) =>
-				stripe.subscriptions.cancel(sub.id),
-			);
-
-			await Promise.all(cancelPromises);
-		} catch (error) {
-			console.error('Error fetching subscriptions:', error);
-			return fail(500, {
-				errorMessage: 'Unknown error. If this persists please contact us.',
-			});
-		}
-
-		const { error: delError } = await supabaseServiceRole.auth.admin.deleteUser(
-			user.id,
-			true,
-		);
-
-		if (delError) {
-			console.error('Error deleting account:', delError.message);
-			return fail(500, {
-				errorMessage: 'Unknown error. If this persists please contact us.',
-			});
-		}
-
-		await supabase.auth.signOut();
-
-		redirect(303, '/register?alertDialog=account-deletion');
 	},
 };

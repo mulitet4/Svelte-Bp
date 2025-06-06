@@ -1,58 +1,80 @@
-export const csr = false;
+import { error, redirect } from '@sveltejs/kit';
+import type { PageServerLoad } from '../$types';
+import { getUserCredits } from '$lib/controllers/credits';
+import { PRIVATE_RAZORPAY_KEY_ID } from '$env/static/private';
+import { creditPackages } from '../../../../config';
 
-import { fetchSortedProducts } from '$lib/stripe/client-helpers';
-import { redirect } from '@sveltejs/kit';
-import type { PageServerLoad } from './$types';
+const currencies = [
+	'USD',
+	'EUR',
+	'JPY',
+	'GBP',
+	'AUD',
+	'CAD',
+	'CHF',
+	'CNY',
+	'HKD',
+	'SGD',
+	'NZD',
+	'SEK',
+	'NOK',
+	'DKK',
+	'INR',
+	'KRW',
+	'ZAR',
+	'BRL',
+	'MXN',
+	'RUB',
+	'TRY',
+	'AED',
+	'SAR',
+];
 
 export const load: PageServerLoad = async ({
+	params,
+	url,
 	locals: { safeGetSession, supabaseServiceRole, stripe },
 }) => {
-	const { user } = await safeGetSession();
-	if (!user) {
-		return redirect(303, '/login');
+	const { session, user } = await safeGetSession();
+	if (!session || !user) {
+		const search = new URLSearchParams(url.search);
+		search.set('next', url.pathname);
+		return redirect(303, `/register?${search.toString()}`);
 	}
 
-	const products = await fetchSortedProducts(stripe);
+	const userCredits = await getUserCredits(supabaseServiceRole, user.id);
 
-	// Get user's current product
-	const { data: stripeCustomer, error } = await supabaseServiceRole
-		.from('stripe_customers')
-		.select('stripe_customer_id')
-		.eq('user_id', user.id)
-		.limit(1)
-		.single();
-
-	if (error) {
-		console.error(error);
-		return { products };
-	}
-
-	// const { data: userProducts, error: userProductsError } =
-	// 	await supabaseServiceRole
-	// 		.from('user_products')
-	// 		.select('stripe_product_id, type')
-	// 		.eq('user_id', user.id);
-
-	// if (userProductsError) {
-	// 	console.error(userProductsError);
-	// 	return { products: sortedProducts };
-	// }
-
-	// TODO: we'll need to use that once we correctly store the user products
-	// if (
-	// 	userProducts.findIndex((product) => product.type === 'subscription') < 0
-	// ) {
-	// 	return { products: sortedProducts, userProducts };
-	// }
-
-	const { data: subscriptions } = await stripe.subscriptions.list({
-		customer: stripeCustomer.stripe_customer_id,
-		limit: 100,
-	});
+	const ccurl = `https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/inr.json`;
+	const response = await fetch(ccurl);
+	const data = await response.json();
+	let conversionRates = data.inr;
+	conversionRates = Object.fromEntries(
+		Object.entries(conversionRates).filter(([key]) =>
+			currencies.includes(key.toUpperCase()),
+		),
+	);
 
 	return {
-		products,
-		// userProducts,
-		currentSubscriptions: subscriptions,
+		creditPackages,
+		userCredits,
+		PRIVATE_RAZORPAY_KEY_ID,
+		email: user.email,
+		phone: user.phone,
+		user_id: user.id,
+		conversionRates,
 	};
 };
+
+// TODO implement this
+// export const actions = {
+// 	convertCurrency: async (request) => {
+// 		const currencyConverter = new Currency({
+// 			from: 'INR',
+// 			to: 'USD',
+// 			amount: 100,
+// 		});
+// 		return currencyConverter.convert().then((response) => {
+// 			console.log(response);
+// 		});
+// 	},
+// };

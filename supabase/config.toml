@@ -1,6 +1,6 @@
 # A string used to distinguish different Supabase projects on the same host. Defaults to the
 # working directory name when running `supabase init`.
-project_id = "saas-kit"
+project_id = "svelte-bp"
 
 [api]
 enabled = true
@@ -68,7 +68,7 @@ enabled = false
 file_size_limit = "50MiB"
 
 [storage.image_transformation]
-enabled = true
+enabled = false
 
 [auth]
 enabled = true
@@ -107,9 +107,17 @@ max_frequency = "1s"
 # subject = "SaaS Starter Invitation"
 # content_path = "./supabase/templates/invite.html"
 
+[auth.email.template.magic_link]
+subject = "Your Magic Login Link"
+content_path = "./supabase/templates/magiclink.html"
+
+[auth.email.template.sign_up]
+subject = "Your Magic Login Link"
+content_path = "./supabase/templates/magiclink.html"
+
 [auth.sms]
 # Allow/disallow new user signups via SMS to your project.
-enable_signup = true
+enable_signup = false
 # If enabled, users need to confirm their phone number before signing in.
 enable_confirmations = false
 # Template for sending OTP to users
@@ -138,7 +146,7 @@ auth_token = "env(SUPABASE_AUTH_SMS_TWILIO_AUTH_TOKEN)"
 # `discord`, `facebook`, `github`, `gitlab`, `google`, `keycloak`, `linkedin_oidc`, `notion`, `twitch`,
 # `twitter`, `slack`, `spotify`, `workos`, `zoom`.
 [auth.external.google]
-enabled = true
+enabled = false
 client_id = "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID)"
 # DO NOT commit your OAuth provider secret to git. Use environment variable substitution instead:
 secret = "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET)"
@@ -151,22 +159,22 @@ url = ""
 skip_nonce_check = false
 
 [auth.external.twitter]
-enabled = true
+enabled = false
 client_id = "env(SUPABASE_AUTH_EXTERNAL_TWITTER_CLIENT_ID)"
 secret = "env(SUPABASE_AUTH_EXTERNAL_TWITTER_SECRET)"
 
 # [auth.external.apple]
-# enabled = true
+# enabled = false
 # client_id = "env(SUPABASE_AUTH_EXTERNAL_APPLE_CLIENT_ID)"
 # secret = "env(SUPABASE_AUTH_EXTERNAL_APPLE_SECRET)"
 
 # [auth.external.facebook]
-# enabled = true
+# enabled = false
 # client_id = "env(SUPABASE_AUTH_EXTERNAL_FACEBOOK_CLIENT_ID)"
 # secret = "env(SUPABASE_AUTH_EXTERNAL_FACEBOOK_SECRET)"
 
 [auth.external.github]
-enabled = true
+enabled = false
 client_id = "env(SUPABASE_AUTH_EXTERNAL_GITHUB_CLIENT_ID)"
 secret = "env(SUPABASE_AUTH_EXTERNAL_GITHUB_SECRET)"
 

@@ -21,8 +21,9 @@ export const actions: Actions = {
 		const redirectTo = searchParams.get('redirectTo');
 		searchParams.set('next', searchParams.get('next') || '/dashboard');
 
+		// Handle OAuth providers (like Google)
 		if (provider) {
-			if (!redirectTo) return fail(400, {});
+			if (!redirectTo) return fail(400, { error: 'No redirect URL provided' });
 
 			const { data, error } = await event.locals.supabase.auth.signInWithOAuth({
 				provider,
@@ -37,32 +38,44 @@ export const actions: Actions = {
 
 			if (error) {
 				console.error(error);
-				return fail(400, {});
+				return fail(400, { error: error.message });
 			}
 
 			redirect(303, data.url);
 		}
 
+		// Handle magic link authentication
 		const supabase = event.locals.supabase;
 		const form = await superValidate(event, zod(formSchema));
+
 		if (!form.valid) {
 			return fail(400, {
 				form,
 			});
 		}
 
-		const { email, password } = form.data;
+		const { email } = form.data;
 
-		const { error } = await supabase.auth.signInWithPassword({
+		// Send magic link
+		const { error } = await supabase.auth.signInWithOtp({
 			email,
-			password,
+			options: {
+				shouldCreateUser: true,
+				emailRedirectTo: `${event.url.origin}/auth/callback?next=/dashboard`,
+			},
 		});
 
 		if (error) {
 			console.error(error);
-			return setError(form, '', 'Invalid credentials');
+			return fail(500, {
+				message: 'Failed to send magic link. Please try again.',
+			});
 		}
 
-		redirect(303, '/auth/callback?next=/dashboard');
+		return {
+			form,
+			success: true,
+			message: 'Check your email for the magic link!',
+		};
 	},
 };

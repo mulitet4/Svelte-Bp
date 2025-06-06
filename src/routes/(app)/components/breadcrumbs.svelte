@@ -1,11 +1,13 @@
 <script lang="ts">
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import * as Breadcrumb from '$lib/components/ui/breadcrumb';
 
-	$: parts = $page.url.pathname
-		.split('/')
-		.filter(Boolean)
-		.filter((part) => part !== 'dashboard');
+	let parts = $derived(
+		page.url.pathname
+			.split('/')
+			.filter(Boolean)
+			.filter((part) => part !== 'dashboard'),
+	);
 </script>
 
 <Breadcrumb.Root class="hidden md:flex">

@@ -1,5 +1,13 @@
 <script lang="ts">
+	import { render } from 'svelte/server';
 	import NavLink from '../components/nav-link.svelte';
+
+	interface Props {
+		// eslint-disable-next-line @typescript-eslint/no-explicit-any
+		children?: any;
+	}
+
+	const props = $props();
 </script>
 
 <div class="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-10">
@@ -16,21 +24,21 @@
 			>
 				Profile
 			</NavLink>
-			<NavLink
+			<!-- <NavLink
 				href="/settings/security"
 				activeClass="font-semibold text-primary"
 			>
 				Security
-			</NavLink>
+			</NavLink> -->
 			<NavLink
-				href="/settings/billing_rzp_credits"
+				href="/settings/billing"
 				activeClass="font-semibold text-primary"
 			>
 				Billing
 			</NavLink>
 		</nav>
 		<div class="flex flex-1 flex-col gap-6">
-			<slot />
+			{@render props.children()}
 		</div>
 	</div>
 </div>

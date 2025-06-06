@@ -10,6 +10,6 @@
 	class="flex w-fit flex-nowrap items-center gap-3 text-xl"
 	href="/"
 >
-	<Logo />
+	<!-- <Logo /> -->
 	<span>{WebsiteName}</span>
 </Button>

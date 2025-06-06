@@ -1,7 +1,6 @@
 import { json } from '@sveltejs/kit';
-import { verifyPaymentSignature } from '$lib/razorpay/order-utils';
-import { addCredits } from '$lib/credits/server-helpers.js';
-import { convertCredits } from '$lib/credits/utils.js';
+import { verifyPaymentSignature } from '$lib/controllers/razorpay';
+import { addCredits } from '$lib/controllers/credits';
 
 export async function POST({
 	request,
@@ -38,7 +37,7 @@ export async function POST({
 				credits = order.notes.credits;
 			}
 		} else {
-			credits = convertCredits(order.amount, 'INR', 100);
+			throw new Error('No credits specified in order notes');
 		}
 		const newBalance = await addCredits(supabaseServiceRole, user.id, credits);
 

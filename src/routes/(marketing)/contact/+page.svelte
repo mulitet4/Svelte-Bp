@@ -1,20 +1,29 @@
 <script lang="ts">
+	import Button from '$lib/components/ui/button/button.svelte';
 	import * as Card from '$lib/components/ui/card';
-	import ContactForm from './contact-form.svelte';
-
-	export let data;
 </script>
 
 <svelte:head>
-	<title>Contact SaaS Kit</title>
+	<title>Contact Aryanbuilds</title>
 </svelte:head>
 
-<Card.Root class="mx-auto max-w-lg">
+<Card.Root class="mx-auto mt-[6rem] max-w-lg rounded-2xl border-foreground/30">
 	<Card.Header>
-		<Card.Title tag="h1" class="text-2xl">Contact Us</Card.Title>
+		<Card.Title class="text-2xl">Contact Us</Card.Title>
 		<Card.Description>Let us know how we can help you.</Card.Description>
 	</Card.Header>
-	<Card.Content class="flex flex-col gap-4">
-		<ContactForm data={data.form} />
+	<Card.Content>
+		Write an email to: <Button
+			class="h-fit bg-transparent p-0 px-1 text-base underline hover:bg-foreground hover:text-background"
+			>aaryan@aryanbuilds.com</Button
+		>
+		<br />
+		Dm me on Twitter:
+		<a
+			referrerpolicy="no-referrer"
+			target="_blank"
+			class="text-base underline"
+			href="https://twitter.com/mulitet4">Aaryan Dongre</a
+		>
 	</Card.Content>
 </Card.Root>

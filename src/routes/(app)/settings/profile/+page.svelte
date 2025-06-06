@@ -1,13 +1,11 @@
 <script lang="ts">
-	import { Button } from '$lib/components/ui/button';
-	import * as Card from '$lib/components/ui/card';
-	import * as Dialog from '$lib/components/ui/dialog';
-	import Trash from '~icons/lucide/trash-2';
-	import DeleteAccountForm from './delete-account-form.svelte';
-	import EmailForm from './email-form.svelte';
 	import InfoForm from './info-form.svelte';
 
-	export let data;
+	interface Props {
+		data: any;
+	}
+
+	let { data }: Props = $props();
 </script>
 
 <svelte:head>
@@ -16,10 +14,10 @@
 
 <h2 class="text-xl font-semibold">Profile</h2>
 
-<EmailForm data={data.emailForm} user={data.user} />
+<!-- <EmailForm data={data.emailForm} user={data.user} /> -->
 <InfoForm data={data.infoForm} />
 
-<Card.Root class="border-destructive bg-destructive/5 text-destructive">
+<!-- <Card.Root class="border-destructive bg-destructive/5 text-destructive">
 	<Card.Header>
 		<Card.Title>Delete Account</Card.Title>
 		<Card.Description class="text-destructive">
@@ -29,11 +27,10 @@
 	<Card.Content>
 		{#if data.deleteAccountForm}
 			<Dialog.Root>
-				<Dialog.Trigger asChild let:builder>
+				<Dialog.Trigger>
 					<Button
 						variant="destructive"
 						class="flex flex-nowrap items-center gap-2"
-						builders={[builder]}
 					>
 						<Trash class="h-4 w-4" />
 						Delete Account
@@ -62,4 +59,4 @@
 			</p>
 		{/if}
 	</Card.Content>
-</Card.Root>
+</Card.Root> -->

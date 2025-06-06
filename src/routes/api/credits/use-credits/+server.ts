@@ -1,5 +1,6 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { json } from '@sveltejs/kit';
-import { useCredits } from '$lib/credits/server-helpers';
+import { useCredits } from '$lib/controllers/credits';
 
 export async function POST({
 	request,
@@ -30,7 +31,7 @@ export async function POST({
 			message: `Used ${amount} credits successfully`,
 			newBalance,
 		});
-	} catch (error: unknown) {
+	} catch (error: any) {
 		console.error('Error using credits:', error);
 
 		if (error.message === 'Insufficient credits') {

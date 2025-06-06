@@ -1,7 +1,8 @@
 import type { Provider } from '@supabase/supabase-js';
 
-export const WebsiteName: string = 'Template';
+export const WebsiteName: string = 'Explainr';
 
+// Logo URL for razorpay
 export const LogoURL: string = 'https://example.com/your_logo';
 
 /* You'll need to configure your providers in
@@ -14,11 +15,36 @@ export const oAuthProviders: Provider[] = [
 	// 'github',
 ];
 
-/**
- * List of Stripe Product IDs to display in the billing settings page.
- * If set to `null`, all active products will be displayed.
- */
-export const stripeProductIds: null | string[] = null;
+export const creditPackages = [
+	{
+		popular: false,
+		id: 'small',
+		name: 'Small Pack',
+		credits: 120,
+		price: 50,
+		description: 'Get started with our basic credit pack',
+	},
+	{
+		popular: true,
+		id: 'medium',
+		name: 'Standard Pack',
+		credits: 550,
+		price: 250,
+		description: 'Most popular option with great value',
+	},
+	{
+		popular: false,
+		id: 'large',
+		name: 'Large Pack',
+		credits: 1300,
+		price: 600,
+		description: 'Best value for power users',
+	},
+];
 
-// 1 Rupee to X credit conversion rate
-export const conversionRate = 2;
+export const allowed_pdf_sources = [
+	'drive.google.com',
+	// 'docs.google.com',
+	// 'dl.dropboxusercontent.com',
+	// 'dropbox.com',
+];

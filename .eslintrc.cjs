@@ -38,5 +38,6 @@ module.exports = {
 		// basically, it causes issues and TS does those checks so it's redundant
 		// https://typescript-eslint.io/linting/troubleshooting#i-get-errors-from-the-no-undef-rule-about-global-variables-not-being-defined-even-though-there-are-no-typescript-errors
 		'@typescript-eslint/no-unused-vars': 'off',
+		'@typescript-eslint/no-explicit-any': 'off',
 	},
 };

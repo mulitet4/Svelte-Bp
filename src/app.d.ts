@@ -14,8 +14,8 @@ import type Razorpay from 'razorpay';
 declare global {
 	namespace App {
 		interface Locals {
-			supabase: SupabaseClient<Database>;
-			supabaseServiceRole: SupabaseClient<Database>;
+			supabase: SupabaseClient;
+			supabaseServiceRole: SupabaseClient;
 			safeGetSession: () => Promise<{
 				session: Session | null;
 				user: User | null;

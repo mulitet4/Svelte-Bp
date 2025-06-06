@@ -2,15 +2,19 @@
 </script>
 
 <svelte:head>
-	<meta name="title" content="SaaS Kit" />
+	<meta name="title" content="Explainr" />
 	<meta
 		name="description"
-		content="An open-source SaaS starter-kit built with SvelteKit, Supabase, TailwindCSS, Stripe, and shadcn-svelte. Host and scale up to 50,000 customers for free on Supabase and Cloudflare Workers."
+		content="Turn your static PDFs into rich, interactive narratives. This web app
+			breaks down each page and generates detailed explanations, insights, and
+			context—perfect for students, professionals, or anyone who needs more than
+			just bullet points. Whether you're studying, presenting, or learning on
+			the go, our tool helps you dive deeper, faster."
 	/>
 	<meta
 		name="keywords"
-		content="saas, template, boilerplate, svelte, svelte-kit, supabase, typescript, postgres, postgresql, shadcn-ui, shadcn-svelte, tailwindcss, stripe, open source, free"
+		content="explainr, explain, explain pdfs, explain ppts, explain documents, elaborator ai, elaborate, elaborator"
 	/>
 	<meta name="robots" content="index, follow" />
-	<link rel="canonical" href="https://saaskit.live" />
+	<link rel="canonical" href="https://explainr-ai.vercel.app" />
 </svelte:head>

@@ -1,6 +1,6 @@
 import { json } from '@sveltejs/kit';
-import { verifyPaymentSignature } from '$lib/razorpay/order-utils';
-import { addCredits } from '$lib/credits/server-helpers.js';
+import { verifyPaymentSignature } from '$lib/controllers/razorpay';
+import { addCredits } from '$lib/controllers/credits';
 
 export async function POST({
 	request,

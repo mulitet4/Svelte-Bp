@@ -13,7 +13,6 @@ import { createServerClient } from '@supabase/ssr';
 import { createClient } from '@supabase/supabase-js';
 import type { Handle } from '@sveltejs/kit';
 import Razorpay from 'razorpay';
-// import Stripe from 'stripe';
 
 export const handle: Handle = async ({ event, resolve }) => {
 	event.locals.supabase = createServerClient(
@@ -29,7 +28,11 @@ export const handle: Handle = async ({ event, resolve }) => {
 				 * will replicate previous/standard behaviour (https://kit.svelte.dev/docs/types#public-types-cookies)
 				 */
 				set: (key, value, options) => {
-					event.cookies.set(key, value, { ...options, path: '/' });
+					try {
+						event.cookies.set(key, value, { ...options, path: '/' });
+					} catch (error) {
+						console.error('Failed to set cookie:', key, error);
+					}
 				},
 				remove: (key, options) => {
 					event.cookies.delete(key, { ...options, path: '/' });
@@ -74,7 +77,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 		delete originalSession.user;
 		const session = Object.assign({}, originalSession, { user });
 		const { data: aal, error: amrError } =
-			await await event.locals.supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+			await event.locals.supabase.auth.mfa.getAuthenticatorAssuranceLevel();
 		if (amrError) {
 			return { session, user, amr: null };
 		}
@@ -86,10 +89,6 @@ export const handle: Handle = async ({ event, resolve }) => {
 		key_id: PRIVATE_RAZORPAY_KEY_ID,
 		key_secret: PRIVATE_RAZORPAY_SECRET,
 	});
-
-	// event.locals.stripe = new Stripe(PRIVATE_STRIPE_SECRET_KEY, {
-	// 	apiVersion: '2024-04-10',
-	// });
 
 	return resolve(event, {
 		filterSerializedResponseHeaders(name) {
