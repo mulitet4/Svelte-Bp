@@ -12,7 +12,6 @@
 	import MdiFolderGoogleDrive from '~icons/mdi/folder-google-drive';
 	import MdiWand from '~icons/mdi/wand';
 	import MdiTag from '~icons/mdi/tag';
-	import { image } from 'd3';
 
 	// Feature categories state
 	let activeFeature: keyof typeof features = 'analyze';
