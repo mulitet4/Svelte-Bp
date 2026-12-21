@@ -4,7 +4,7 @@
 </script>
 
 <svelte:head>
-	<title>Contact Aryanbuilds</title>
+	<title>Contact Aaryanbuilds</title>
 </svelte:head>
 
 <Card.Root class="mx-auto mt-[6rem] max-w-lg rounded-2xl border-foreground/30">
@@ -15,7 +15,7 @@
 	<Card.Content>
 		Write an email to: <Button
 			class="h-fit bg-transparent p-0 px-1 text-base underline hover:bg-foreground hover:text-background"
-			>aaryan@aryanbuilds.com</Button
+			>aaryan@aaryanbuilds.com</Button
 		>
 		<br />
 		Dm me on Twitter:
